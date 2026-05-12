@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ sơ cá nhân - Smart Healthcare</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .profile-card { border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: none; }
+    </style>
+</head>
+<body class="py-5">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card profile-card">
+                <div class="card-header bg-white text-center py-3">
+                    <h4 class="mb-0 text-primary">Thông tin cá nhân</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Thông báo thành công / thất bại -->
+                    <div th:if="${message}" class="alert alert-success text-center" th:text="${message}"></div>
+                    <div th:if="${error}" class="alert alert-danger text-center" th:text="${error}"></div>
+
+                    <form th:action="@{/profile/update}" th:object="${profileDto}" method="POST">
+
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Thông tin tài khoản</h6>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tên đăng nhập</label>
+                                <input type="text" th:field="*{username}" class="form-control bg-light" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Vai trò</label>
+                                <input type="text" th:field="*{role}" class="form-control bg-light" readonly>
+                            </div>
+                        </div>
+
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Thông tin liên hệ</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và Tên</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Số điện thoại</label>
+                                <input type="text" th:field="*{phone}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ngày sinh</label>
+                                <input type="date" th:field="*{dob}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('dob')}" th:errors="*{dob}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Địa chỉ</label>
+                            <textarea th:field="*{address}" class="form-control" rows="3" th:errorclass="is-invalid"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a th:href="@{/patient/dashboard}" class="btn btn-outline-danger px-4">Quay lại trang chủ</a>
+                            <button type="submit" class="btn btn-primary px-5">Lưu thay đổi</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

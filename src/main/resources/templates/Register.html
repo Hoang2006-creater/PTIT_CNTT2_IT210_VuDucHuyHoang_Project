@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký thành viên</title>
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-4 text-success">Đăng ký Bệnh nhân</h3>
+
+                    <!-- Hiển thị lỗi chung  -->
+                    <div th:if="${error}" class="alert alert-danger text-center" th:text="${error}"></div>
+
+                    <form th:action="@{/auth/register}" th:object="${registerRequest}" method="post">
+                        <!-- Tài khoản -->
+                        <h6 class="text-muted border-bottom pb-2">Thông tin tài khoản</h6>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Username</label>
+                                <!-- th:errorclass sẽ tự động thêm class 'is-invalid' của Bootstrap nếu trường này có lỗi -->
+                                <input type="text" th:field="*{username}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Mật khẩu</label>
+                                <input type="password" th:field="*{password}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Hồ sơ cá nhân -->
+                        <h6 class="text-muted border-bottom pb-2 mt-4">Thông tin cá nhân</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Họ và tên</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="text" th:field="*{phone}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col">
+                                <label class="form-label">Ngày sinh</label>
+                                <input type="date" th:field="*{dob}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('dob')}" th:errors="*{dob}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Địa chỉ</label>
+                            <textarea th:field="*{address}" class="form-control" rows="2" th:errorclass="is-invalid"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2 mt-3">Đăng ký thành viên</button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a th:href="@{/auth/login}" class="text-decoration-none text-muted">Quay lại Đăng nhập</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

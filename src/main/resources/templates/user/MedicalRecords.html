@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ Sơ Y Tế - Smart Healthcare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        .accordion-button:not(.collapsed) { background-color: #e7f1ff; color: #0c63e4; font-weight: bold; }
+        .record-icon { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/dashboard}"><i class="bi bi-hospital"></i> Smart Healthcare</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/patient/dashboard}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/patient/appointment}">Đặt lịch khám</a></li>
+                <li class="nav-item"><a class="nav-link active fw-bold" th:href="@{/medical-records}">Hồ sơ y tế</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-primary mb-1"><i class="bi bi-journal-medical me-2"></i>Lịch Sử Khám Bệnh</h3>
+            <p class="text-muted">Xem lại các chẩn đoán và hồ sơ từ những lần thăm khám trước.</p>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(records)}" class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-folder-x display-1 text-muted mb-3 d-block"></i>
+            <h5 class="text-secondary">Bạn chưa có hồ sơ khám bệnh nào hoàn tất.</h5>
+            <a th:href="@{/patient/appointment}" class="btn btn-primary mt-3"><i class="bi bi-calendar-plus"></i> Đặt lịch khám ngay</a>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(records)}" class="accordion shadow-sm" id="medicalRecordsAccordion">
+
+        <div class="accordion-item border-0 border-bottom" th:each="record, stat : ${records}">
+            <h2 class="accordion-header" th:id="'heading' + ${record.appointmentId}">
+                <button class="accordion-button" th:classappend="${!stat.first ? 'collapsed' : ''}" type="button" data-bs-toggle="collapse"
+                        th:data-bs-target="'#collapse' + ${record.appointmentId}"
+                        th:aria-expanded="${stat.first}"
+                        th:aria-controls="'collapse' + ${record.appointmentId}">
+                    <div class="d-flex align-items-center w-100 me-3">
+                        <div class="record-icon bg-primary bg-opacity-10 text-primary me-3">
+                            <i class="bi bi-clipboard2-pulse fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold mb-1">
+                                Khám <span th:text="${record.specialty}">Nội khoa</span> - <span th:text="${record.doctorName}">BS. A</span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-calendar-check me-1"></i> <span th:text="${#temporals.format(record.date, 'dd/MM/yyyy')}"></span>
+                                <i class="bi bi-clock ms-2 me-1"></i> <span th:text="${record.time}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </button>
+            </h2>
+
+            <div th:id="'collapse' + ${record.appointmentId}"
+                 class="accordion-collapse collapse" th:classappend="${stat.first ? 'show' : ''}"
+                 th:aria-labelledby="'heading' + ${record.appointmentId}" data-bs-parent="#medicalRecordsAccordion">
+
+                <div class="accordion-body p-4 bg-white">
+                    <div class="row">
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <h6 class="fw-bold text-secondary"><i class="bi bi-chat-square-text"></i> Triệu chứng ban đầu</h6>
+                            <p class="bg-light p-3 rounded" th:text="${record.note}"></p>
+                        </div>
+                        <div class="col-md-8">
+                            <h6 class="fw-bold text-primary"><i class="bi bi-heart-pulse"></i> Kết luận chẩn đoán của Bác sĩ</h6>
+                            <p class="bg-primary bg-opacity-10 p-3 rounded border border-primary border-opacity-25"
+                               th:text="${record.diagnosis}">
+                            </p>
+
+                            <div class="mt-4">
+                                <h6 class="fw-bold text-success"><i class="bi bi-capsule"></i> Đơn thuốc được kê</h6>
+
+                                <table class="table table-bordered table-sm mt-2" th:if="${record.medicines != null and !#lists.isEmpty(record.medicines)}">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Tên thuốc</th>
+                                        <th class="text-center" style="width: 100px;">Số lượng</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="med : ${record.medicines}">
+                                        <td th:text="${med.name}">Paracetamol 500mg</td>
+                                        <td class="text-center fw-bold text-danger" th:text="${med.quantity}">10</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="bg-light p-2 rounded text-muted small fst-italic mt-2"
+                                     th:if="${record.medicines == null or #lists.isEmpty(record.medicines)}">
+                                    <i class="bi bi-info-circle me-1"></i> Bác sĩ không kê đơn thuốc cho lần khám này.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
